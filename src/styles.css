@@ -257,6 +257,61 @@ footer a:hover { color: white; }
   footer { gap: 0.4rem; }
 }
 
+/* Rules, high score and optional countdown */
+.best, .timer-switch, .time, .search, article p:first-child {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.best, .timer-switch { color: #e2daf5; font-weight: 600; font-size: 0.94rem; }
+.best strong { color: var(--yellow); }
+header .text-button { color: #e2daf5; }
+dialog { width: min(92%, 29rem); color: inherit; }
+dialog::backdrop { background: #09071ad6; }
+dialog ol { padding-left: 1.3rem; }
+dialog li { line-height: 1.45; margin-bottom: 0.8rem; }
+dialog .primary { margin: 1.3rem 0 0.4rem; }
+.category-heading { margin-bottom: 0.55rem; }
+.timer-switch {
+  padding: 0.35rem;
+  background: transparent;
+  border: 0;
+}
+.timer-switch span { background: #55496f; width: 2.45rem; border-radius: 1rem; padding: 3px; }
+.timer-switch span::before {
+  display: block;
+  content: "";
+  width: 1rem;
+  height: 1rem;
+  background: white;
+  border-radius: 50%;
+}
+.timer-switch[aria-checked="true"] span { background: #8454f3; }
+.timer-switch[aria-checked="true"] span::before { margin-left: auto; }
+.time { color: var(--yellow); font-variant-numeric: tabular-nums; }
+.low, .miss { color: var(--red); }
+.hit { color: var(--green); }
+
+/* Answer review */
+.results .center { gap: 0.6rem; }
+.results .primary { width: min(100%, 16rem); margin-top: 0.5rem; }
+.results h3 { font-size: 1.4rem; margin: 2rem 0 0.8rem; }
+.review-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.search { border: 1px solid var(--line); background: #130e27; border-radius: 12px; padding: 0.8rem; }
+.search:focus-within { border-color: var(--violet); }
+input { background: none; color: white; border: 0; width: 100%; min-width: 0; }
+input::placeholder { color: var(--soft); }
+.results p[role="status"] { margin: 1rem 0; }
+article { padding: 1rem 0; border-top: 1px solid var(--line); }
+article h4 { margin: 0.35rem 0 0.5rem; font-size: 1.12rem; }
+article p:first-child { font-weight: 700; font-size: 0.94rem; }
+article strong { color: white; padding-left: 0.3rem; }
+@media (max-width: 40rem) {
+  .review-actions { grid-template-columns: 1fr; }
+  .best, header .text-button { font-size: 0.875rem; }
+  main { padding-top: 0.65rem; }
+}
+
 
 @media (max-width: 22rem) {
   .topics { gap: 0.5rem; }

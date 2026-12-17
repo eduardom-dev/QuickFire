@@ -16,9 +16,15 @@ const topics = [
 export default function Setup({ settings, setSettings, onStart }) {
   return (
     <section className="panel setup">
-      <fieldset>
-        <legend className="label">Choose a category</legend>
-        <div className="topics">
+      <div>
+        <div className="row category-heading">
+          <h2 id="category-label" className="label">Category</h2>
+          <button role="switch" className="timer-switch" aria-checked={settings.timed}
+            onClick={() => setSettings({ ...settings, timed: !settings.timed })}>
+            20s timer <span />
+          </button>
+        </div>
+        <div className="topics" role="group" aria-labelledby="category-label">
           {topics.map(({ id, name, icon: Icon, color }) => (
             <button key={id} aria-pressed={settings.category === id}
               onClick={() => setSettings({ ...settings, category: id })}>
@@ -28,7 +34,7 @@ export default function Setup({ settings, setSettings, onStart }) {
             </button>
           ))}
         </div>
-      </fieldset>
+      </div>
 
       <div className="settings">
         <fieldset>

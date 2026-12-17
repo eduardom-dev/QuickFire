@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { CircleAlert, RotateCcw, Unplug } from "lucide-react";
+import Header from "./Header";
 import Logo from "./Logo";
 import Setup from "./Setup";
 import Game from "./Game";
@@ -7,9 +8,28 @@ import { practice } from "./practice";
 import { useQuestions } from "./useQuestions";
 
 export default function App() {
-  const [settings, setSettings] = useState({ category: "", difficulty: "", count: 5 });
+  const [settings, setSettings] = useState({ category: "", difficulty: "", count: 5, timed: false });
   const [request, setRequest] = useState(null);
   const [practicing, setPracticing] = useState(false);
+
+  const [best, setBest] = useState(() => {
+    try {
+      return localStorage.getItem("quickfire-best");
+    } catch {
+      return null;
+    }
+  });
+
+  function recordScore(percent) {
+    if (best === null || percent > Number(best)) {
+      setBest(percent);
+      try {
+        localStorage.setItem("quickfire-best", String(percent));
+      } catch {
+        // The score is still available in memory if browser storage is disabled.
+      }
+    }
+  }
 
   function exitRound() {
     setRequest(null);
@@ -18,11 +38,12 @@ export default function App() {
 
   return (
     <main>
+      {!request && !practicing && <Header best={best} />}
       <Logo small={Boolean(request) || practicing} />
       {practicing ? (
-        <Game questions={practice} onExit={exitRound} />
+        <Game questions={practice} timed={settings.timed} onExit={exitRound} />
       ) : request ? (
-        <LiveRound request={request} onExit={exitRound}
+        <LiveRound request={request} onExit={exitRound} onFinish={recordScore}
           onRetry={() => setRequest({ ...settings })}
           onPractice={() => setPracticing(true)} />
       ) : (
@@ -43,7 +64,7 @@ export default function App() {
 }
 
 // This component only mounts after the player requests a live round.
-function LiveRound({ request, onExit, onRetry, onPractice }) {
+function LiveRound({ request, onExit, onRetry, onPractice, onFinish }) {
   const { loading, error, questions } = useQuestions(request);
 
   if (loading) {
@@ -71,5 +92,5 @@ function LiveRound({ request, onExit, onRetry, onPractice }) {
     );
   }
 
-  return <Game questions={questions} onExit={onExit} />;
+  return <Game questions={questions} timed={request.timed} onExit={onExit} onFinish={onFinish} />;
 }

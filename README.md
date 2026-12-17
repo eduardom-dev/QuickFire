@@ -1,6 +1,8 @@
 # QuickFire
 
-A responsive trivia game built with React and Vite for CSC 436 Project 3. Choose a category, difficulty and length, then play a round from [Open Trivia DB](https://opentdb.com/). Practice always uses five fixed local questions.
+A responsive trivia game built with React and Vite for CSC 436 Project 3. Choose a category, difficulty and length, then play a round from [Open Trivia DB](https://opentdb.com/). Choose the optional 20-second clock for a timed challenge. Search your completed round and filter by correct or missed answers. Practice always uses five fixed local questions and does not change the personal best.
+
+**Live site** — PASTE_NETLIFY_URL_HERE
 
 ## Run locally
 
@@ -20,6 +22,9 @@ To check the production build, run `npm run build` followed by `npm run preview`
 - `trivia.js` creates the URL, checks service response codes, decodes the text and shuffles the choices once per question.
 - `Game.jsx` uses the length of the answers list as the current position. Each new question starts with no selection. Scores come from comparing the recorded choices with the correct answers.
 - `practice.js` supplies five local questions for a separate practice round. These are never substituted for a failed request.
+- `Question.jsx` starts a fresh clock for each question when timing is enabled. Selecting an option or reaching zero locks the answers. A missed timeout records a null answer.
+- `Results.jsx` pairs each question with the answer at its original position. It then filters by result and search text in the browser, so typing never triggers an API call.
+- `Header.jsx` shows the best live percentage. The app stores just that value in local storage on this browser. It still works in memory if storage is disabled.
 
 ## Data and testing
 
@@ -27,11 +32,11 @@ To check the production build, run `npm run build` followed by `npm run preview`
 
 Use **Test error** on the setup screen. It tries to read the local HTML entry page as JSON, deliberately triggering the same error handler used by a failed live round. **Retry** sends a valid request with the selected settings. For a repeatable scoring check, choose Practice and answer B, A, D, C and B for 5 out of 5.
 
-## Netlify
+For a filtered review, intentionally miss the first practice question and get the other four right. The final score should be 4 out of 5. Select Missed, then search for Atlantic. Only the first question should remain. Switch to Correct with that search still applied to see the empty state. Try the timer by waiting for a question to expire.
 
-Import the repository with the project files at its root. Set the build command to `npm run build` and publish directory to `dist`. After deployment, add the production URL here and verify the page in a private window.
+## Deployment
 
-**Live site** — Pending deployment.
+The Netlify configuration builds the project with `npm run build` and serves `dist`.
 
 ## Credits
 
