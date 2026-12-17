@@ -1,26 +1,75 @@
 import React, { useState } from "react";
-import { Zap } from "lucide-react";
+import { CircleAlert, RotateCcw, Unplug } from "lucide-react";
 import Logo from "./Logo";
+import Setup from "./Setup";
 import Game from "./Game";
 import { practice } from "./practice";
+import { useQuestions } from "./useQuestions";
 
 export default function App() {
-  const [playing, setPlaying] = useState(false);
+  const [settings, setSettings] = useState({ category: "", difficulty: "", count: 5 });
+  const [request, setRequest] = useState(null);
+  const [practicing, setPracticing] = useState(false);
+
+  function exitRound() {
+    setRequest(null);
+    setPracticing(false);
+  }
+
   return (
     <main>
-      <Logo small={playing} />
-      {playing ? (
-        <Game questions={practice} onExit={() => setPlaying(false)} />
+      <Logo small={Boolean(request) || practicing} />
+      {practicing ? (
+        <Game questions={practice} onExit={exitRound} />
+      ) : request ? (
+        <LiveRound request={request} onExit={exitRound}
+          onRetry={() => setRequest({ ...settings })}
+          onPractice={() => setPracticing(true)} />
       ) : (
-        <section className="panel center">
-          <p className="label">Practice mode</p>
-          <h2>Five questions. Five topics.</h2>
-          <p>Pick one of four answers to score a point. Check your score at the end.</p>
-          <button className="primary" onClick={() => setPlaying(true)}>
-            <Zap fill="currentColor" /> Start practice
-          </button>
-        </section>
+        <>
+          <Setup settings={settings} setSettings={setSettings}
+            onStart={() => setRequest({ ...settings })} />
+          <footer>
+            <a href="https://opentdb.com/" target="_blank" rel="noreferrer">Open Trivia DB</a>
+            <button className="text-button" onClick={() => setPracticing(true)}>Practice</button>
+            <button className="text-button" onClick={() => setRequest({ ...settings, test: true })}>
+              <Unplug size={16} /> Test error
+            </button>
+          </footer>
+        </>
       )}
     </main>
   );
+}
+
+// This component only mounts after the player requests a live round.
+function LiveRound({ request, onExit, onRetry, onPractice }) {
+  const { loading, error, questions } = useQuestions(request);
+
+  if (loading) {
+    return (
+      <section className="panel center">
+        <span className="spinner" aria-hidden="true" />
+        <h2 role="status">Loading questions…</h2>
+        <button className="text-button" onClick={onExit}>Cancel</button>
+      </section>
+    );
+  }
+
+  if (error) {
+    return (
+      <section className="panel center">
+        <CircleAlert size={40} className="highlight" />
+        <h2>Round couldn’t load</h2>
+        <p role="alert">{error}</p>
+        <button className="primary" onClick={onRetry}><RotateCcw size={20} /> Retry</button>
+        <div className="row">
+          <button className="text-button" onClick={onExit}>Change settings</button>
+          <button className="text-button" onClick={onPractice}>Play practice</button>
+        </div>
+      </section>
+    );
+  }
+
+  return <Game questions={questions} onExit={onExit} />;
 }
